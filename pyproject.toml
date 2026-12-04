@@ -29,6 +29,18 @@ dev = [
     "ruff==0.11.13",
     "types-pyyaml==6.0.12.20250915",
 ]
+export = [
+    "onnx==1.19.1",
+    "onnxruntime==1.22.1",
+]
+serve = [
+    "fastapi==0.116.1",
+    "httpx==0.28.1",
+    "numpy==2.2.6",
+    "Pillow==11.2.1",
+    "python-multipart==0.0.20",
+    "uvicorn==0.35.0",
+]
 
 [build-system]
 requires = ["hatchling"]

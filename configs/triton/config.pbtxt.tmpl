@@ -1,0 +1,26 @@
+name: "{{MODEL_NAME}}"
+backend: "onnxruntime"
+max_batch_size: {{MAX_BATCH_SIZE}}
+input [
+  {
+    name: "input"
+    data_type: TYPE_FP32
+    dims: [ 3, 32, 32 ]
+  }
+]
+output [
+  {
+    name: "logits"
+    data_type: TYPE_FP32
+    dims: [ 10 ]
+  }
+]
+dynamic_batching {
+  max_queue_delay_microseconds: {{DYNAMIC_BATCHING_DELAY_US}}
+}
+instance_group [
+  {
+    count: {{INSTANCE_COUNT}}
+    kind: KIND_CPU
+  }
+]

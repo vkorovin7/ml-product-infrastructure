@@ -1,11 +1,11 @@
-.PHONY: setup check lint format-check typecheck hooks s3-up s3-down ingest data infra-up experiments baseline infra-down
+.PHONY: setup check lint format-check typecheck hooks s3-up s3-down ingest data infra-up experiments baseline infra-down export serve-up verify load-test serve-down
 
 DATA_VERSION ?= v1
 VALIDATION_SIZE ?= 5000
 SEED ?= 42
 
 setup:
-	uv sync --locked --group dev
+	uv sync --locked --all-groups
 	uv run --locked pre-commit install
 
 check: lint format-check typecheck
@@ -54,3 +54,21 @@ baseline:
 
 infra-down:
 	docker compose down
+
+export:
+	docker compose up -d rustfs
+	docker compose run --rm create-bucket
+	uv run --locked --group export python scripts/export_model.py --config configs/serving.yaml
+
+serve-up:
+	docker compose build serving-api
+	docker compose up -d triton serving-api
+
+verify:
+	uv run --locked --group serve python scripts/verify_serving.py --config configs/serving.yaml
+
+load-test:
+	uv run --locked --group serve python scripts/load_test_serving.py --config configs/serving.yaml
+
+serve-down:
+	docker compose stop serving-api triton
