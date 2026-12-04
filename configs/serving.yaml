@@ -1,0 +1,15 @@
+model:
+  experiment_name: cifar10-baseline
+  run_name: linear-baseline-seed42
+  name: cifar10_linear
+  version: "1"
+  repository: artifacts/serving/model_repository
+
+data:
+  s3_prefix: processed/cifar10/v1
+
+triton:
+  image: nvcr.io/nvidia/tritonserver:26.09-py3
+  max_batch_size: 64
+  instance_count: 2
+  dynamic_batching_delay_us: 500

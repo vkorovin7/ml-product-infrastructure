@@ -12,5 +12,7 @@ repos:
     hooks:
       - id: mypy
         args: [--strict, --ignore-missing-imports, src, scripts]
-        additional_dependencies: [types-PyYAML==6.0.12.20250915]
+        additional_dependencies:
+          - types-PyYAML==6.0.12.20250915
+          - fastapi==0.116.1
         pass_filenames: false
