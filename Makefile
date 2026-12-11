@@ -1,4 +1,4 @@
-.PHONY: setup check lint format-check typecheck hooks s3-up s3-down ingest data infra-up experiments baseline infra-down export serve-up verify load-test serve-down
+.PHONY: setup check lint format-check typecheck hooks s3-up s3-down ingest data infra-up experiments baseline infra-down export serve-up verify load-test serve-down demo-up demo-down
 
 DATA_VERSION ?= v1
 VALIDATION_SIZE ?= 5000
@@ -72,3 +72,12 @@ load-test:
 
 serve-down:
 	docker compose stop serving-api triton
+
+demo-up:
+	docker compose up -d rustfs
+	docker compose run --rm create-bucket
+	uv run --locked --group demo scripts/prepare_demo.py --config configs/serving.yaml
+	docker compose up -d --build --wait triton serving-api gradio-demo
+
+demo-down:
+	docker compose stop gradio-demo serving-api triton
