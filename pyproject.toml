@@ -23,6 +23,10 @@ stats-cifar10 = "ml_product_infrastructure.compute_stats:main"
 publish-cifar10 = "ml_product_infrastructure.publish_dataset:main"
 
 [dependency-groups]
+demo = [
+    "gradio>=6,<7",
+    "httpx==0.28.1",
+]
 dev = [
     "mypy==1.16.1",
     "pre-commit==4.2.0",

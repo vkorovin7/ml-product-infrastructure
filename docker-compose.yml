@@ -175,6 +175,44 @@ services:
       start_period: 10s
     restart: unless-stopped
 
+  gradio-demo:
+    image: ml-product-gradio-demo:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile.demo
+    environment:
+      MODEL_API_URL: ${MODEL_API_URL:-http://serving-api:8080}
+      MODEL_NAME: ${MODEL_NAME:-cifar10_linear}
+      MODEL_VERSION: ${MODEL_VERSION:-1}
+      MODEL_EXPERIMENT_NAME: ${MODEL_EXPERIMENT_NAME:-cifar10-baseline}
+      MODEL_RUN_NAME: ${MODEL_RUN_NAME:-linear-baseline-seed42}
+      CLASS_NAMES_PATH: /app/serving/class_names.json
+      EXAMPLES_MANIFEST: /app/serving/demo_examples.json
+      EXAMPLES_DIRECTORY: /app/serving/demo_examples
+      GRADIO_SERVER_NAME: 0.0.0.0
+      GRADIO_SERVER_PORT: 7860
+      GRADIO_ANALYTICS_ENABLED: "false"
+    volumes:
+      - ./artifacts/serving:/app/serving:ro
+    ports:
+      - "7860:7860"
+    depends_on:
+      serving-api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:7860/', timeout=3)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+
 volumes:
   rustfs_data:
   mlflow_db_data:
